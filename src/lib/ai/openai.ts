@@ -7,7 +7,8 @@ let client: OpenAI | null = null;
 export class AIConfigError extends Error {}
 
 export function getOpenAI() {
-  const apiKey = process.env.OPENAI_API_KEY;
+  // Tolerate keys pasted with surrounding whitespace, newlines or quotes.
+  const apiKey = (process.env.OPENAI_API_KEY ?? "").trim().replace(/^['"]|['"]$/g, "").trim();
   if (!apiKey) {
     throw new AIConfigError("The AI assistant isn't configured. Add OPENAI_API_KEY to your server environment.");
   }
@@ -16,7 +17,7 @@ export function getOpenAI() {
 }
 
 export function getModel() {
-  return process.env.OPENAI_MODEL || "gpt-5-mini";
+  return (process.env.OPENAI_MODEL ?? "").trim() || "gpt-5-mini";
 }
 
 /** Map SDK errors to messages that are safe and helpful to show users. */
