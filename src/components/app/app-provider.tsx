@@ -214,7 +214,7 @@ export function useEvents(start: Date, end: Date, includeSample = true) {
     return () => window.removeEventListener(DATA_CHANGED, onChange);
   }, [load]);
 
-  // Demo mode: add a full sample day (today) to the calendar.
+  // Demo mode: add a full sample day (tomorrow) to the calendar.
   const events = useMemo(() => {
     if (!DEMO_MODE || !includeSample) return fetched;
     const sample = demoSampleDay(categories).filter(

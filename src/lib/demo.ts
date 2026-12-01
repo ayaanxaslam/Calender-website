@@ -190,13 +190,12 @@ const SAMPLE_DAY: { title: string; key: string; start: [number, number]; minutes
   { title: "Sleep", key: "health", start: [21, 0], minutes: 180, priority: "high" },
 ];
 
-/** A full sample day (today) shown on the calendar in demo mode. */
+/** A full sample day (tomorrow, all still to do) shown on the calendar in demo mode. */
 export function demoSampleDay(categories: Category[], now = new Date()): CalendarEvent[] {
-  const today = startOfDay(now);
+  const tomorrow = addDays(startOfDay(now), 1);
   return SAMPLE_DAY.map((s, i) => {
-    const start = setMinutes(setHours(today, s.start[0]), s.start[1]);
-    const done = start.getTime() + s.minutes * 60_000 < now.getTime();
+    const start = setMinutes(setHours(tomorrow, s.start[0]), s.start[1]);
     const categoryId = categories.find((c) => c.name.toLowerCase() === s.key)?.id ?? null;
-    return makeEvent(`demo-day-${i}`, s.title, categoryId, start, s.minutes, done ? "completed" : "scheduled", s.priority);
+    return makeEvent(`demo-day-${i}`, s.title, categoryId, start, s.minutes, "scheduled", s.priority);
   });
 }
