@@ -178,7 +178,7 @@ const SAMPLE_DAY: { title: string; key: string; start: [number, number]; minutes
   { title: "Wake up & breakfast", key: "personal", start: [6, 30], minutes: 30 },
   { title: "Gym", key: "health", start: [7, 0], minutes: 60, priority: "high" },
   { title: "Working at desk", key: "study", start: [8, 15], minutes: 60, priority: "high" },
-  { title: "Reading", key: "study", start: [9, 30], minutes: 45 },
+  { title: "Notes", key: "study", start: [9, 30], minutes: 30 },
   { title: "Working at desk", key: "study", start: [10, 30], minutes: 60, priority: "high" },
   { title: "Football with friends", key: "social", start: [11, 45], minutes: 90 },
   { title: "Chilling", key: "personal", start: [13, 30], minutes: 60, priority: "low" },
@@ -186,8 +186,7 @@ const SAMPLE_DAY: { title: string; key: string; start: [number, number]; minutes
   { title: "Walk outside", key: "health", start: [16, 0], minutes: 30 },
   { title: "Gaming with friends", key: "social", start: [16, 45], minutes: 75, priority: "low" },
   { title: "Family dinner", key: "personal", start: [18, 15], minutes: 45 },
-  { title: "Chilling", key: "personal", start: [19, 15], minutes: 60, priority: "low" },
-  { title: "Wind down & read", key: "personal", start: [20, 30], minutes: 30 },
+  { title: "Chilling", key: "personal", start: [19, 15], minutes: 90, priority: "low" },
   { title: "Sleep", key: "health", start: [21, 0], minutes: 180, priority: "high" },
 ];
 
