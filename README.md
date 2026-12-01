@@ -22,10 +22,10 @@ An AI-native calendar built with Next.js 16, TypeScript, Tailwind CSS v4, Supaba
    ```
 2. **Database**: run `supabase/migrations/20261201000000_init.sql` in the Supabase SQL editor (or `supabase db push`). It creates `profiles`, `categories`, `events`, `tasks` and `user_preferences`. RLS is enabled on every table so users can only access their own rows. A trigger seeds a profile, preferences and starter categories for each new user.
 3. **Environment**: copy `.env.example` to `.env.local` and fill in:
-   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (or a publishable key)
+   - `SUPABASE_URL` and `SUPABASE_ANON_KEY`. The `NEXT_PUBLIC_` versions also work, as do `SUPABASE_KEY` and `SUPABASE_PUBLISHABLE_KEY`. Use the anon or publishable key, never the service_role key.
    - `OPENAI_API_KEY` (server-only, never exposed to the browser)
    - `OPENAI_MODEL` (optional, default `gpt-5-mini`)
-   - `NEXT_PUBLIC_SITE_URL` (used for email confirmation links)
+   - `SITE_URL` (optional; detected automatically on Vercel)
 4. **Auth**: in Supabase → Authentication → URL Configuration, add `http://localhost:3000/auth/callback` (and your Vercel URL) to the redirect URLs.
 5. **Run**
    ```bash
