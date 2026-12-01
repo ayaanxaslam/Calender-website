@@ -19,7 +19,7 @@ export function MissedEvents({ compact }: { compact?: boolean }) {
   const toast = useToast();
   const [now] = useState(() => new Date());
   const start = useMemo(() => addDays(now, -7), [now]);
-  const { events, loading } = useEvents(start, now);
+  const { events, loading } = useEvents(start, now, false);
   const [target, setTarget] = useState<CalendarEvent | null>(null);
   // Sample missed events in demo mode, removed locally once handled.
   const [demoItems, setDemoItems] = useState<CalendarEvent[]>(() => (DEMO_MODE ? demoMissedEvents(now) : []));

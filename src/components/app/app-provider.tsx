@@ -28,6 +28,8 @@ import {
   type UserPreferences,
 } from "@/lib/types";
 import { browserTimezone, errorMessage } from "@/lib/utils";
+import { DEMO_MODE, demoSampleDay } from "@/lib/demo";
+import { useToast } from "@/components/ui/toast";
 
 type Prefs = Omit<UserPreferences, "user_id" | "updated_at">;
 
@@ -80,6 +82,7 @@ export function AppProvider({
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
   const [editor, setEditor] = useState<EditorRequest | null>(null);
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [pendingPrompt, setPendingPrompt] = useState<string | null>(null);
@@ -152,7 +155,13 @@ export function AppProvider({
       displayName,
       timezone: browserTimezone(),
       editor,
-      openEditor: setEditor,
+      openEditor: (req: EditorRequest) => {
+        if (req.event?.id.startsWith("demo-")) {
+          toast.info("Sample event", "This is part of the sample day, so it can't be edited.");
+          return;
+        }
+        setEditor(req);
+      },
       closeEditor: () => setEditor(null),
       assistantOpen,
       setAssistantOpen,
@@ -163,7 +172,7 @@ export function AppProvider({
       pendingPrompt,
       clearPendingPrompt: () => setPendingPrompt(null),
     }),
-    [userId, email, profile, prefs, categories, categoryById, loading, error, refresh, displayName, editor, assistantOpen, pendingPrompt],
+    [userId, email, profile, prefs, categories, categoryById, loading, error, refresh, displayName, editor, assistantOpen, pendingPrompt, toast],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
@@ -176,8 +185,9 @@ export function useApp() {
 }
 
 /** Events overlapping [start, end), refetched whenever data changes anywhere. */
-export function useEvents(start: Date, end: Date) {
-  const [events, setEvents] = useState<CalendarEvent[]>([]);
+export function useEvents(start: Date, end: Date, includeSample = true) {
+  const { categories } = useApp();
+  const [fetched, setEvents] = useState<CalendarEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const startMs = start.getTime();
@@ -203,6 +213,15 @@ export function useEvents(start: Date, end: Date) {
     window.addEventListener(DATA_CHANGED, onChange);
     return () => window.removeEventListener(DATA_CHANGED, onChange);
   }, [load]);
+
+  // Demo mode: add a full sample day (today) to the calendar.
+  const events = useMemo(() => {
+    if (!DEMO_MODE || !includeSample) return fetched;
+    const sample = demoSampleDay(categories).filter(
+      (e) => new Date(e.start_at).getTime() < endMs && new Date(e.end_at).getTime() > startMs,
+    );
+    return [...fetched, ...sample].sort((a, b) => a.start_at.localeCompare(b.start_at));
+  }, [fetched, categories, includeSample, startMs, endMs]);
 
   return { events, loading, error, reload: load };
 }

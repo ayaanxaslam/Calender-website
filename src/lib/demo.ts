@@ -173,3 +173,31 @@ export function demoRescheduleOptions(event: CalendarEvent, now = new Date()) {
     { ...slot(addDays(today, 2), 10, 0), reason: "Quiet morning with nothing booked around it" },
   ];
 }
+
+const SAMPLE_DAY: { title: string; key: string; start: [number, number]; minutes: number; priority?: Priority }[] = [
+  { title: "Wake up & breakfast", key: "personal", start: [6, 30], minutes: 30 },
+  { title: "Gym", key: "health", start: [7, 0], minutes: 60, priority: "high" },
+  { title: "Working at desk", key: "study", start: [8, 15], minutes: 60, priority: "high" },
+  { title: "Reading", key: "study", start: [9, 30], minutes: 45 },
+  { title: "Working at desk", key: "study", start: [10, 30], minutes: 60, priority: "high" },
+  { title: "Football with friends", key: "social", start: [11, 45], minutes: 90 },
+  { title: "Chilling", key: "personal", start: [13, 30], minutes: 60, priority: "low" },
+  { title: "Working at desk", key: "study", start: [14, 45], minutes: 60, priority: "high" },
+  { title: "Walk outside", key: "health", start: [16, 0], minutes: 30 },
+  { title: "Gaming with friends", key: "social", start: [16, 45], minutes: 75, priority: "low" },
+  { title: "Family dinner", key: "personal", start: [18, 15], minutes: 45 },
+  { title: "Chilling", key: "personal", start: [19, 15], minutes: 60, priority: "low" },
+  { title: "Wind down & read", key: "personal", start: [20, 30], minutes: 30 },
+  { title: "Sleep", key: "health", start: [21, 0], minutes: 180, priority: "high" },
+];
+
+/** A full sample day (today) shown on the calendar in demo mode. */
+export function demoSampleDay(categories: Category[], now = new Date()): CalendarEvent[] {
+  const today = startOfDay(now);
+  return SAMPLE_DAY.map((s, i) => {
+    const start = setMinutes(setHours(today, s.start[0]), s.start[1]);
+    const done = start.getTime() + s.minutes * 60_000 < now.getTime();
+    const categoryId = categories.find((c) => c.name.toLowerCase() === s.key)?.id ?? null;
+    return makeEvent(`demo-day-${i}`, s.title, categoryId, start, s.minutes, done ? "completed" : "scheduled", s.priority);
+  });
+}

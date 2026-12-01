@@ -65,7 +65,7 @@ export default function AnalyticsPage() {
   const weekStart = useMemo(() => startOfWeek(now, { weekStartsOn: ws }), [now, ws]);
   const fetchStart = useMemo(() => addWeeks(weekStart, -7), [weekStart]);
   const fetchEnd = useMemo(() => addDays(startOfDay(now), 8), [now]);
-  const real = useEvents(fetchStart, fetchEnd);
+  const real = useEvents(fetchStart, fetchEnd, false);
   const realTasks = useTasks();
 
   // Demo mode swaps in realistic sample data so every chart looks populated.
