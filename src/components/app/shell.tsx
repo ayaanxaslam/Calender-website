@@ -15,6 +15,7 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { DEMO_MODE } from "@/lib/demo";
 import { getSupabase } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/brand";
@@ -24,7 +25,7 @@ import { AppProvider, useApp } from "./app-provider";
 import { GlobalEditor } from "./editors";
 import { ReminderWatcher } from "./reminders";
 
-const NAV = [
+const ALL_NAV = [
   { href: "/overview", label: "Overview", icon: LayoutGrid },
   { href: "/calendar", label: "Calendar", icon: CalendarDays },
   { href: "/assistant", label: "AI Assistant", icon: Sparkles },
@@ -32,6 +33,7 @@ const NAV = [
   { href: "/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
+const NAV = DEMO_MODE ? ALL_NAV.filter((n) => n.href !== "/assistant") : ALL_NAV;
 
 export function AppShell({ userId, email, children }: { userId: string; email: string; children: ReactNode }) {
   return (
@@ -55,7 +57,7 @@ function ShellInner({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      if (!DEMO_MODE && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         if (pathname !== "/assistant") setAssistantOpen(!assistantOpen);
       }
@@ -100,13 +102,19 @@ function ShellInner({ children }: { children: ReactNode }) {
             <Menu className="h-5 w-5" />
           </button>
           <Logo />
-          <button
-            aria-label="Ask Tempo"
-            onClick={() => setAssistantOpen(true)}
-            className="rounded-md p-2 text-ink-2 hover:bg-hover"
-          >
-            <Sparkles className="h-5 w-5" />
-          </button>
+          {DEMO_MODE ? (
+            <button aria-label="New event" onClick={() => openEditor({ kind: "event" })} className="rounded-md p-2 text-ink-2 hover:bg-hover">
+              <Plus className="h-5 w-5" />
+            </button>
+          ) : (
+            <button
+              aria-label="Ask Tempo"
+              onClick={() => setAssistantOpen(true)}
+              className="rounded-md p-2 text-ink-2 hover:bg-hover"
+            >
+              <Sparkles className="h-5 w-5" />
+            </button>
+          )}
         </div>
         <main className="min-w-0 flex-1 bg-bg lg:my-2 lg:mr-2 lg:rounded-xl lg:border lg:border-line lg:shadow-soft">
           {children}
@@ -114,7 +122,7 @@ function ShellInner({ children }: { children: ReactNode }) {
       </div>
 
       <GlobalEditor />
-      {pathname !== "/assistant" ? <AssistantPanel /> : null}
+      {!DEMO_MODE && pathname !== "/assistant" ? <AssistantPanel /> : null}
       <ReminderWatcher />
     </div>
   );
@@ -148,7 +156,7 @@ function SidebarContent({ onNewEvent }: { onNewEvent: () => void }) {
         >
           <Plus className="h-4 w-4" /> New event
         </button>
-        <button
+        {DEMO_MODE ? null : <button
           onClick={() => setAssistantOpen(true)}
           className="flex h-9 w-full items-center justify-between rounded-lg px-3 text-sm text-muted transition-colors hover:bg-hover hover:text-ink"
         >
@@ -159,7 +167,7 @@ function SidebarContent({ onNewEvent }: { onNewEvent: () => void }) {
             <Kbd>⌘</Kbd>
             <Kbd>K</Kbd>
           </span>
-        </button>
+        </button>}
       </div>
 
       <nav className="flex-1 space-y-0.5 px-3 pt-1">

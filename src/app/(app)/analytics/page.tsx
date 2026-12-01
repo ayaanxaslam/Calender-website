@@ -28,6 +28,7 @@ import {
 import { useApp, useEvents, useTasks } from "@/components/app/app-provider";
 import { PageHeader } from "@/components/app/shell";
 import { Card, CardHeader, EmptyState, ErrorNotice, SegmentedControl, Skeleton } from "@/components/ui/primitives";
+import { DEMO_MODE, demoCategories, demoEvents, demoTasks } from "@/lib/demo";
 import type { CalendarEvent, Category } from "@/lib/types";
 import { COLOR_STYLES, cn, formatDuration, formatRange } from "@/lib/utils";
 
@@ -57,15 +58,27 @@ function minutesWithin(e: CalendarEvent, from: Date, to: Date) {
 }
 
 export default function AnalyticsPage() {
-  const { prefs, categories } = useApp();
+  const { prefs, categories: userCategories } = useApp();
   const isDark = useIsDark();
   const ws = prefs.week_starts_on as 0 | 1 | 2 | 3 | 4 | 5 | 6;
   const [now] = useState(() => new Date());
   const weekStart = useMemo(() => startOfWeek(now, { weekStartsOn: ws }), [now, ws]);
   const fetchStart = useMemo(() => addWeeks(weekStart, -7), [weekStart]);
   const fetchEnd = useMemo(() => addDays(startOfDay(now), 8), [now]);
-  const { events, loading, error, reload } = useEvents(fetchStart, fetchEnd);
-  const { tasks, loading: tasksLoading } = useTasks();
+  const real = useEvents(fetchStart, fetchEnd);
+  const realTasks = useTasks();
+
+  // Demo mode swaps in realistic sample data so every chart looks populated.
+  const categories = useMemo(() => (DEMO_MODE ? demoCategories(userCategories) : userCategories), [userCategories]);
+  const events = useMemo(
+    () => (DEMO_MODE ? demoEvents(categories, fetchStart, fetchEnd, now) : real.events),
+    [categories, fetchStart, fetchEnd, now, real.events],
+  );
+  const tasks = useMemo(() => (DEMO_MODE ? demoTasks(weekStart, now) : realTasks.tasks), [weekStart, now, realTasks.tasks]);
+  const loading = DEMO_MODE ? false : real.loading;
+  const error = DEMO_MODE ? null : real.error;
+  const reload = real.reload;
+  const tasksLoading = DEMO_MODE ? false : realTasks.loading;
   const [period, setPeriod] = useState<"week" | "30d">("week");
   const [showTable, setShowTable] = useState(false);
 
@@ -441,7 +454,9 @@ function UpcomingRow({
   const cat = allCats.find((c) => c.id === (event.category_id ?? "none"))!;
   return (
     <li>
-      <button onClick={() => openEditor({ kind: "event", event })} className="flex w-full items-center gap-3 px-5 py-2.5 text-left hover:bg-surface">
+      <button
+        onClick={() => (event.id.startsWith("demo-") ? undefined : openEditor({ kind: "event", event }))}
+        className="flex w-full items-center gap-3 px-5 py-2.5 text-left hover:bg-surface">
         <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: palette(cat) }} />
         <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{event.title}</span>
         <span className={cn("shrink-0 text-[12px] text-muted tabular-nums")}>

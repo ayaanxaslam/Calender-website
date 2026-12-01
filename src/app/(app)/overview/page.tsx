@@ -12,6 +12,7 @@ import { MissedEvents } from "@/components/scheduling/reschedule";
 import { TaskRow } from "@/components/tasks/task-row";
 import { Button, Card, CardHeader, EmptyState, ErrorNotice, Skeleton } from "@/components/ui/primitives";
 import { SUGGESTIONS } from "@/components/assistant/chat";
+import { DEMO_MODE } from "@/lib/demo";
 import { PRIORITY_WEIGHT } from "@/lib/scheduling";
 import type { CalendarEvent } from "@/lib/types";
 import { cn, formatDuration, formatRange, greeting } from "@/lib/utils";
@@ -78,6 +79,8 @@ export default function OverviewPage() {
       </div>
 
       {/* AI entry point */}
+      {DEMO_MODE ? null : (
+      <>
       <form
         onSubmit={submitPrompt}
         className="mt-6 flex items-center gap-2 rounded-2xl border border-line-strong bg-bg p-1.5 pl-4 shadow-soft transition-shadow animate-rise focus-within:border-ink/30 focus-within:ring-4 focus-within:ring-ink/5"
@@ -111,6 +114,8 @@ export default function OverviewPage() {
           </button>
         ))}
       </div>
+      </>
+      )}
 
       {/* Stat strip */}
       <div className="mt-6 grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-line bg-line">
@@ -125,7 +130,7 @@ export default function OverviewPage() {
 
       <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-5">
-          <DailyBriefing />
+          {DEMO_MODE ? null : <DailyBriefing />}
 
           <div className="grid gap-5 md:grid-cols-2">
             {/* Today's schedule */}

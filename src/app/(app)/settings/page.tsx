@@ -1,12 +1,13 @@
 "use client";
 
-import { Bell, Pencil, Plus, Trash2 } from "lucide-react";
+import { Bell, Lock, Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useApp } from "@/components/app/app-provider";
 import { PageHeader } from "@/components/app/shell";
 import { ConfirmDialog, Modal } from "@/components/ui/modal";
 import { Button, Card, Field, Input, Select } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
+import { DEMO_MODE } from "@/lib/demo";
 import { createCategory, deleteCategory, updateCategory, upsertPreferences, upsertProfile } from "@/lib/data";
 import { CATEGORY_COLORS, type Category, type CategoryColor } from "@/lib/types";
 import { cn, COLOR_STYLES, errorMessage } from "@/lib/utils";
@@ -49,6 +50,7 @@ export default function SettingsPage() {
 
   const saveProfile = async (e: FormEvent) => {
     e.preventDefault();
+    if (DEMO_MODE) return;
     if (name.trim().length > 120) return;
     setSavingProfile(true);
     try {
@@ -63,6 +65,7 @@ export default function SettingsPage() {
 
   const savePrefs = async (e: FormEvent) => {
     e.preventDefault();
+    if (DEMO_MODE) return;
     setPrefError(null);
     if (form.work_end.slice(0, 5) <= form.work_start.slice(0, 5)) {
       setPrefError("Your working day must end after it starts.");
@@ -96,6 +99,13 @@ export default function SettingsPage() {
     <div>
       <PageHeader title="Settings" description="Manage your profile, preferences and categories." />
       <div className="mx-auto max-w-4xl px-4 sm:px-6">
+        {DEMO_MODE ? (
+          <div className="mt-6 flex items-center gap-2.5 rounded-xl border border-line bg-surface px-4 py-3 text-[13px] text-ink-2">
+            <Lock className="h-4 w-4 shrink-0 text-muted" />
+            Settings are locked in this demo.
+          </div>
+        ) : null}
+        <fieldset disabled={DEMO_MODE} className="min-w-0 disabled:[&_button]:pointer-events-none">
         <Section title="Profile" description="How Tempo greets you.">
           <form onSubmit={saveProfile} className="max-w-md space-y-4">
             <Field label="Name" htmlFor="name">
@@ -205,6 +215,7 @@ export default function SettingsPage() {
         <Section title="Categories" description="Colour-code events and tasks. The assistant can file things into these by name.">
           <CategoryManager />
         </Section>
+        </fieldset>
       </div>
     </div>
   );

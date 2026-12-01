@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { Sparkles } from "lucide-react";
+import { redirect } from "next/navigation";
 import { AssistantChat } from "@/components/assistant/chat";
+import { DEMO_MODE } from "@/lib/demo";
 
 export const metadata: Metadata = { title: "AI Assistant" };
 
 export default function AssistantPage() {
+  if (DEMO_MODE) redirect("/overview");
   return (
     <div className="flex h-[calc(100dvh-56px)] flex-col lg:h-[calc(100dvh-16px)]">
       <div className="flex items-center gap-2 border-b border-line px-4 py-4 sm:px-6">

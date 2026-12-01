@@ -4,6 +4,7 @@ import { format } from "date-fns";
 import { CalendarCheck, Check, Sparkles, X } from "lucide-react";
 import { useState } from "react";
 import { applyProposal, requestSchedule, type ScheduleSuggestion } from "@/lib/ai-client";
+import { DEMO_MODE } from "@/lib/demo";
 import type { Task } from "@/lib/types";
 import { cn, errorMessage, formatDuration, PRIORITY_STYLES } from "@/lib/utils";
 import { Button, Card, ErrorNotice, Select, Textarea } from "@/components/ui/primitives";
@@ -26,7 +27,7 @@ export function SmartScheduler({ unscheduled }: { unscheduled: Task[] }) {
 
   const run = async () => {
     if (!description.trim() && !selectedTasks.size) {
-      setError("Describe what you need to do, or select tasks below.");
+      setError(DEMO_MODE ? "Select at least one task to schedule." : "Describe what you need to do, or select tasks below.");
       return;
     }
     setLoading(true);
@@ -111,24 +112,26 @@ export function SmartScheduler({ unscheduled }: { unscheduled: Task[] }) {
     <Card className="overflow-hidden">
       <div className="border-b border-line px-5 pt-4 pb-4">
         <div className="flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-accent" />
+          {DEMO_MODE ? <CalendarCheck className="h-4 w-4 text-accent" /> : <Sparkles className="h-4 w-4 text-accent" />}
           <h3 className="text-sm font-semibold">Smart scheduling</h3>
         </div>
         <p className="mt-1 text-[13px] text-muted">
-          Describe what you need to get done. Tempo finds real free time around your calendar and proposes slots.
+          {DEMO_MODE
+            ? "Pick open tasks and Tempo finds real free time around your calendar for each one."
+            : "Describe what you need to get done. Tempo finds real free time around your calendar and proposes slots."}
         </p>
-        <Textarea
+        {DEMO_MODE ? null : <Textarea
           className="mt-3"
           rows={3}
           maxLength={3000}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="e.g. Write the project proposal (about 3 hours) by Thursday, revise for my stats exam in the mornings, and call the bank"
-        />
+        />}
 
         {unscheduled.length ? (
           <div className="mt-3">
-            <p className="mb-1.5 text-[12px] font-medium text-muted">Or pick open tasks to schedule</p>
+            <p className="mb-1.5 text-[12px] font-medium text-muted">{DEMO_MODE ? "Open tasks" : "Or pick open tasks to schedule"}</p>
             <div className="flex flex-wrap gap-1.5">
               {unscheduled.slice(0, 12).map((t) => {
                 const on = selectedTasks.has(t.id);

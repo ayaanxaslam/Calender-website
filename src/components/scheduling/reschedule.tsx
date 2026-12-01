@@ -5,6 +5,7 @@ import { CalendarClock, Check, RefreshCcw } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { applyProposal, requestReschedule, type RescheduleOption } from "@/lib/ai-client";
 import { updateEvent } from "@/lib/data";
+import { DEMO_MODE, demoMissedEvents, demoRescheduleOptions } from "@/lib/demo";
 import type { CalendarEvent } from "@/lib/types";
 import { errorMessage, formatRange } from "@/lib/utils";
 import { Modal } from "@/components/ui/modal";
@@ -20,13 +21,24 @@ export function MissedEvents({ compact }: { compact?: boolean }) {
   const start = useMemo(() => addDays(now, -7), [now]);
   const { events, loading } = useEvents(start, now);
   const [target, setTarget] = useState<CalendarEvent | null>(null);
+  // Sample missed events in demo mode, removed locally once handled.
+  const [demoItems, setDemoItems] = useState<CalendarEvent[]>(() => (DEMO_MODE ? demoMissedEvents(now) : []));
+  const resolveDemo = (id: string) => setDemoItems((prev) => prev.filter((e) => e.id !== id));
 
-  const missed = events
-    .filter((e) => !e.all_day && (e.status === "missed" || (e.status === "scheduled" && new Date(e.end_at) < now)))
-    .slice(-5)
-    .reverse();
+  const missed = [
+    ...demoItems,
+    ...events
+      .filter((e) => !e.all_day && (e.status === "missed" || (e.status === "scheduled" && new Date(e.end_at) < now)))
+      .slice(-5)
+      .reverse(),
+  ].slice(0, 5);
 
   const markDone = async (ev: CalendarEvent) => {
+    if (ev.id.startsWith("demo-")) {
+      resolveDemo(ev.id);
+      toast.success("Marked as completed");
+      return;
+    }
     try {
       await updateEvent(ev.id, { status: "completed" });
       toast.success("Marked as completed");
@@ -74,12 +86,23 @@ export function MissedEvents({ compact }: { compact?: boolean }) {
           <EmptyState title="You're all caught up" description="Nothing from the past week needs rescheduling." />
         )}
       </Card>
-      {target ? <RescheduleDialog event={target} onClose={() => setTarget(null)} /> : null}
+      {target ? (
+        <RescheduleDialog event={target} onClose={() => setTarget(null)} onRescheduled={() => resolveDemo(target.id)} />
+      ) : null}
     </>
   );
 }
 
-export function RescheduleDialog({ event, onClose }: { event: CalendarEvent; onClose: () => void }) {
+export function RescheduleDialog({
+  event,
+  onClose,
+  onRescheduled,
+}: {
+  event: CalendarEvent;
+  onClose: () => void;
+  onRescheduled?: () => void;
+}) {
+  const isDemo = event.id.startsWith("demo-");
   const { prefs } = useApp();
   const toast = useToast();
   const [options, setOptions] = useState<RescheduleOption[] | null>(null);
@@ -92,6 +115,13 @@ export function RescheduleDialog({ event, onClose }: { event: CalendarEvent; onC
   const load = async () => {
     setLoading(true);
     setError(null);
+    if (isDemo) {
+      await new Promise((r) => setTimeout(r, 900));
+      setOptions(demoRescheduleOptions(event));
+      setSource("ai");
+      setLoading(false);
+      return;
+    }
     try {
       const res = await requestReschedule(event.id);
       setOptions(res.options);
@@ -112,6 +142,13 @@ export function RescheduleDialog({ event, onClose }: { event: CalendarEvent; onC
 
   const choose = async (opt: RescheduleOption) => {
     setChoosing(opt.start);
+    if (isDemo) {
+      await new Promise((r) => setTimeout(r, 500));
+      toast.success("Event rescheduled", `${event.title} → ${format(new Date(opt.start), "EEE d MMM, HH:mm")}`);
+      onRescheduled?.();
+      onClose();
+      return;
+    }
     try {
       await applyProposal({
         id: crypto.randomUUID(),
@@ -161,7 +198,11 @@ export function RescheduleDialog({ event, onClose }: { event: CalendarEvent; onC
             </button>
           ))}
           <p className="pt-1 text-[11.5px] text-faint">
-            {source === "ai" ? "Ranked by Tempo AI from your real free time." : "AI ranking unavailable — showing your next free slots."}
+            {DEMO_MODE
+              ? "Suggested from your free time."
+              : source === "ai"
+                ? "Ranked by Tempo AI from your real free time."
+                : "AI ranking unavailable — showing your next free slots."}
           </p>
         </div>
       ) : (
