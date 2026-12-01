@@ -6,7 +6,7 @@ An AI-native calendar built with Next.js 16, TypeScript, Tailwind CSS v4, Supaba
 
 ## Features
 
-- **AI Assistant**: chat in natural language (“Move my gym session to Thursday”). The model reads your calendar through server-side tools and **proposes** changes. Nothing is written until you confirm, and the server re-validates every action.
+- **AI assistant**: chat in natural language (“Move my gym session to Thursday”). The model reads your calendar through server-side tools and **proposes** changes. Nothing is written until you confirm, and the server re-validates every action.
 - **Smart Calendar**: day, week and month views. Create, edit and delete events, with priorities, categories, statuses and reminders.
 - **Smart Scheduling**: describe your work. The AI extracts tasks, then a deterministic planner places them in real free time around your events.
 - **Smart Rescheduling**: past events you didn't complete get AI-ranked alternative slots. Other events are never overwritten.
