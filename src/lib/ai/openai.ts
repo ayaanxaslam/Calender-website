@@ -24,7 +24,11 @@ export function getModel() {
 export function describeAIError(err: unknown): { message: string; status: number } {
   if (err instanceof AIConfigError) return { message: err.message, status: 503 };
   if (err instanceof OpenAI.APIError) {
-    if (err.status === 401) return { message: "The OpenAI API key was rejected. Check OPENAI_API_KEY.", status: 502 };
+    if (err.status === 401) {
+      // OpenAI's own message masks the key, so it is safe and far more useful to show.
+      const detail = (err.error as { message?: string } | undefined)?.message ?? err.message;
+      return { message: `OpenAI rejected the API key: ${detail.replace(/sk-[A-Za-z0-9_-]{8,}/g, "sk-…")}`, status: 502 };
+    }
     if (err.status === 429) return { message: "The AI service is rate limited or out of credit. Try again shortly.", status: 429 };
     if (err.status === 404) return { message: `The model "${getModel()}" isn't available for this API key. Set OPENAI_MODEL.`, status: 502 };
     return { message: "The AI service returned an error. Please try again.", status: 502 };
