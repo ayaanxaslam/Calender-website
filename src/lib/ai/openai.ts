@@ -3,6 +3,7 @@ import "server-only";
 import OpenAI from "openai";
 
 let client: OpenAI | null = null;
+let keySuffix = "";
 
 export class AIConfigError extends Error {}
 
@@ -12,7 +13,10 @@ export function getOpenAI() {
   if (!apiKey) {
     throw new AIConfigError("The AI assistant isn't configured. Add OPENAI_API_KEY to your server environment.");
   }
-  if (!client) client = new OpenAI({ apiKey });
+  if (!client) {
+    client = new OpenAI({ apiKey });
+    keySuffix = apiKey.slice(-4);
+  }
   return client;
 }
 
@@ -27,7 +31,11 @@ export function describeAIError(err: unknown): { message: string; status: number
     if (err.status === 401) {
       // OpenAI's own message masks the key, so it is safe and far more useful to show.
       const detail = (err.error as { message?: string } | undefined)?.message ?? err.message;
-      return { message: `OpenAI rejected the API key: ${detail.replace(/sk-[A-Za-z0-9_-]{8,}/g, "sk-…")}`, status: 502 };
+      // Only the last 4 characters are shown, so it can be matched against the key list on platform.openai.com.
+      return {
+        message: `OpenAI rejected the API key ending “…${keySuffix}”: ${detail.replace(/sk-[A-Za-z0-9_-]{8,}/g, "sk-…")}`,
+        status: 502,
+      };
     }
     if (err.status === 429) return { message: "The AI service is rate limited or out of credit. Try again shortly.", status: 429 };
     if (err.status === 404) return { message: `The model "${getModel()}" isn't available for this API key. Set OPENAI_MODEL.`, status: 502 };
