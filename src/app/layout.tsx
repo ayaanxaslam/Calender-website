@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ToastProvider } from "@/components/ui/toast";
+import { DEMO_MODE } from "@/lib/demo";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -8,7 +9,9 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   title: { default: "Tempo AI — Your time, intelligently organised", template: "%s · Tempo AI" },
-  description: "An intelligent calendar that plans, schedules and briefs you on your day.",
+  description: DEMO_MODE
+    ? "A calm, smart calendar for your events, tasks and time."
+    : "An intelligent calendar that plans, schedules and briefs you on your day.",
 };
 
 export const viewport: Viewport = {

@@ -1,8 +1,9 @@
-import { ArrowRight, BarChart3, CalendarDays, RefreshCcw, Sparkles, Sun } from "lucide-react";
+import { ArrowRight, BarChart3, Bell, CalendarClock, CalendarDays, CheckSquare, RefreshCcw, Sparkles, Sun } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/brand";
+import { DEMO_MODE } from "@/lib/demo";
 
-const features = [
+const aiFeatures = [
   {
     icon: Sparkles,
     title: "An assistant that acts",
@@ -29,6 +30,41 @@ const features = [
     body: "See where your hours go by category, how your week is trending and what you have completed.",
   },
 ];
+
+const demoFeatures = [
+  {
+    icon: CalendarDays,
+    title: "A calendar that feels calm",
+    body: "Day, week and month views with categories, priorities and reminders, all in one clean place.",
+  },
+  {
+    icon: CheckSquare,
+    title: "Tasks that fit your day",
+    body: "Capture to-dos with due dates, estimates and priorities, and tick them off as you go.",
+  },
+  {
+    icon: CalendarClock,
+    title: "Smart scheduling",
+    body: "Pick your open tasks and Tempo finds real gaps in your week for each one.",
+  },
+  {
+    icon: RefreshCcw,
+    title: "Graceful rescheduling",
+    body: "Missed something? Get a few sensible new times, without touching the rest of your plans.",
+  },
+  {
+    icon: BarChart3,
+    title: "Time, made visible",
+    body: "See where your hours go by category, how your week is trending and what you have completed.",
+  },
+  {
+    icon: Bell,
+    title: "Gentle reminders",
+    body: "A heads-up before every event, in the app or as a notification, so nothing slips by.",
+  },
+];
+
+const features = DEMO_MODE ? demoFeatures : aiFeatures;
 
 const previewEvents = [
   { day: 0, top: 18, h: 22, title: "Team standup", color: "bg-blue-50 border-blue-400 text-blue-900 dark:bg-blue-500/15 dark:text-blue-100" },
@@ -59,14 +95,23 @@ export default function LandingPage() {
       <main>
         <section className="mx-auto max-w-6xl px-4 pt-16 pb-12 text-center sm:px-6 sm:pt-24">
           <p className="mx-auto inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-muted animate-rise">
-            <Sparkles className="h-3 w-3 text-accent" /> AI-native calendar
+            {DEMO_MODE ? (
+              <>
+                <CalendarDays className="h-3 w-3 text-accent" /> Smart calendar
+              </>
+            ) : (
+              <>
+                <Sparkles className="h-3 w-3 text-accent" /> AI-native calendar
+              </>
+            )}
           </p>
           <h1 className="mx-auto mt-6 max-w-3xl text-[40px] leading-[1.05] font-semibold tracking-[-0.04em] text-ink animate-rise sm:text-6xl">
             Your time, intelligently organised.
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted animate-rise sm:text-lg">
-            Tempo is a calendar with a real assistant at its core. It understands your week, finds time for what
-            matters and keeps you a step ahead.
+            {DEMO_MODE
+              ? "Tempo brings your events, tasks and time together. It finds room for what matters, helps you recover when plans slip and shows where your week goes."
+              : "Tempo is a calendar with a real assistant at its core. It understands your week, finds time for what matters and keeps you a step ahead."}
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-2 animate-rise sm:flex-row">
             <Link
@@ -114,6 +159,28 @@ export default function LandingPage() {
                   ))}
                 </div>
               </div>
+              {DEMO_MODE ? (
+                <div className="flex flex-col gap-2 rounded-xl border border-line bg-bg p-4 text-left">
+                  <div className="flex items-center gap-2 text-sm font-semibold">
+                    <RefreshCcw className="h-4 w-4 text-accent" /> Needs attention
+                  </div>
+                  <div className="rounded-lg border border-line p-2.5">
+                    <p className="text-[12px] font-medium">Gym session</p>
+                    <p className="text-[11px] text-muted">Yesterday · 07:00 – 08:00</p>
+                  </div>
+                  <p className="pt-1 text-[11px] font-medium tracking-wide text-muted uppercase">Suggested times</p>
+                  {[
+                    ["Tomorrow · 07:00", "Same time, calendar is clear"],
+                    ["Today · 15:00", "Soonest free window"],
+                    ["Thu · 10:00", "Quiet morning"],
+                  ].map(([when, why], i) => (
+                    <div key={when} className={`rounded-lg border px-2.5 py-2 ${i === 0 ? "border-ink/30 bg-surface" : "border-line"}`}>
+                      <p className="text-[12px] font-medium">{when}</p>
+                      <p className="text-[11px] text-muted">{why}</p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
               <div className="flex flex-col gap-2 rounded-xl border border-line bg-bg p-4 text-left">
                 <div className="flex items-center gap-2 text-sm font-semibold">
                   <Sparkles className="h-4 w-4 text-accent" /> Assistant
@@ -133,6 +200,7 @@ export default function LandingPage() {
                   </div>
                 </div>
               </div>
+              )}
             </div>
           </div>
         </section>
